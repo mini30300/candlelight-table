@@ -414,8 +414,9 @@ station (`"action": "dressing"`), so the public app shows nothing new. Friends o
   speed × S × 1.4, unchanged by its own clips in ใหม่ 0.14); its own walk plays at 1.24× there (127 steps/min).
 - **Default**: the first pack figure, else the egg; scheme original (a figure looks as before until the owner picks).
 - **Outfit row** (ใหม่ 0.15): for the infantry (kind `builtin`) the dressing screen shows "ชุด" / "Outfit" with
-  "กางเกงฝึก" / "Training shorts" and "ชุดสนาม" / "Field uniform"; the preview wears the pick at once, a body without the
-  uniform files wears training shorts and the row says "ร่างนี้ยังไม่มีชุดสนาม" / "This body has no field uniform yet".
+  "กางเกงฝึก" / "Training shorts", "ชุดสนาม" / "Field uniform" and (ใหม่ 0.18) "เกราะสนาม" / "Field armour"; the preview wears the pick at once, a body without the
+  uniform files wears training shorts and the row says "ร่างนี้ยังไม่มีชุดสนาม" / "This body has no field uniform yet" (the armour
+  has its own line, "ร่างนี้ยังไม่มีเกราะสนาม" / "This body has no field armour yet"; every body ships with both).
   ใช้ตัวนี้ saves it (`Figures.select_outfit`, before `select`, whose `App.figure_changed` rebuilds the figures) and a
   slot keeps it (`"outfit"` only when it is not training shorts). `Figures.outfit()` reads it and `make_builtin` puts it
   on the player's figure (deck, arena, hero card); other figures hide the row and ignore it.

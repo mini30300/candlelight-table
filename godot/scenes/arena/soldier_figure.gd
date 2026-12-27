@@ -16,6 +16,8 @@ extends Node3D
 ## (ภาพล้วน ตำแหน่งของเกมไม่ขยับ) · lo/min ท่าล้มตามด้านที่ถูกตีเหมือนเดิม
 ## ชุด (ใหม่ 0.15, opts "outfit"): "" = กางเกงฝึก (ร่างเปล่า ค่าเริ่มต้น) · "uniform" = ชุดสนาม: outfit_<ชุด>_<ระดับ>.res แทน
 ## body_<ระดับ>.res ทั้งตัว (ยังวาดครั้งเดียว โครง Skin วัสดุ หน้า แผลเดิม) · ชื่อไม่รู้จักหรือร่างไม่มีไฟล์ครบ = "" (outfit_shown)
+## "field_armour" = เกราะสนาม (ใหม่ 0.18, tools/soldier/gear): สัญญาเมชเดียวกัน + วัสดุ gear.gdshader บน hi/mid (ลายจากภาพเดียว
+## ใช้ร่วมทุกร่าง ยังวาดครั้งเดียว ไม่มีงานต่อเฟรม) · lo/min วัสดุเดิม · แผลบนเกราะเป็นรอยบุบ ผ้าขาดเหมือนชุดสนาม (gear_wound.gdshader)
 ## แผลบนชุดตัดผ้าเหมือนตัดผิว (จุดลงแผลจาก outfit_<ชุด>_lo.res) เห็นเนื้อและกระดูกข้างใน
 
 signal clip_event(kind: StringName)
@@ -102,7 +104,12 @@ const WOUND_FILE := "body_wound.gdshader"
 const FACE_FILE := "body_face.gdshader"   # ผิว + หน้า (hi/mid/lo) · body.gdshader ไม่มีหน้า (min)
 const MAX_WOUNDS := 8
 ## ชุดที่รู้จัก ("" = กางเกงฝึก) · ไฟล์: outfit_<ชุด>_{hi,mid,lo,min}.res ในโฟลเดอร์ร่าง (ต้องครบทุกระดับ)
-const OUTFITS: PackedStringArray = ["", "uniform"]
+const OUTFITS: PackedStringArray = ["", "uniform", "field_armour"]
+## ชุดที่มีแผ่นเกราะ: เชดเดอร์กับภาพลายของตัวเอง (ไฟล์เดียวในโฟลเดอร์ร่างหลัก ใช้ทั้งห้าร่าง) · ไม่มีไฟล์ = วัสดุผิวเดิม (สีจุดยอด)
+const GEAR_OUTFITS: PackedStringArray = ["field_armour"]
+const GEAR_SHADER := DIR + "gear.gdshader"
+const GEAR_WOUND_SHADER := DIR + "gear_wound.gdshader"
+const GEAR_DETAIL := DIR + "gear_detail.png"
 ## ส่วนร่างกาย (CUSTOM0.w ของผิว / CUSTOM0.x ของชั้นใน จาก parts.py ของ tools/soldier): แผลมีผลเฉพาะส่วนของกระดูกแผล
 const PARTS: PackedStringArray = ["torso", "head", "armL", "armR", "legL", "legR"]
 ## ที่ลงแผลสุ่ม: กระดูก → น้ำหนักการสุ่ม (ลำตัวมากกว่าแขนขา ไม่ลงหัว มือ เท้า) · clavicle = อกบน/ไหล่ (กระดูกช่วย)
@@ -140,6 +147,7 @@ static var _inner_cache: Dictionary = {}   # โฟลเดอร์ร่า�
 static var _spots: Dictionary = {}         # โฟลเดอร์ร่าง -> จุดลงแผล
 static var _wound_shs: Dictionary = {}     # โฟลเดอร์ร่าง -> เชดเดอร์ผิวมีแผล (null = ไม่มี)
 static var _outfit_ok: Dictionary = {}     # โฟลเดอร์ร่าง + ชุด -> มีไฟล์ครบทุกระดับ
+static var _gear_mats: Dictionary = {}     # โฟลเดอร์ร่าง -> วัสดุชุดเกราะของ hi/mid (null = ไม่มีไฟล์)
 
 ## ร่าง: "" = ร่างหลัก (assets/figures/soldier/) · อื่น = assets/figures/soldier_<id>/ · Figures ตั้งก่อน setup (หรือ opts "body")
 var body_id := ""
@@ -229,13 +237,14 @@ var _prng := RandomNumberGenerator.new()   # สุ่มแรงผลัก�
 var _face: SoldierFace           # หน้า (0.14): กะพริบ อารมณ์ ปากพูด · เดินด้วย _on_applied (min/ยืนนิ่ง = ไม่เดิน)
 var _mat_min: ShaderMaterial     # วัสดุของ min (ใช้ร่วม): face_on ปิด (เมช min ไม่มี CUSTOM1)
 var _outfit := ""                # ชุดที่ใส่จริง ("" = ร่างเปล่า)
+var _gear := false               # ชุดที่ใส่มีแผ่นเกราะ (GEAR_OUTFITS และมีเชดเดอร์): _mat/_wound_sh = ของเกราะ
 
 
 # ================= สัญญาตัวละคร =================
 
 ## opts: {"role" &"player"|&"enemy"|&"deck"|อื่น ๆ = ผู้เล่น, "level", "team_colour" (ไม่ใช้: สีผิวของตัวเอง), "seed"}
 ## + "manual" (เดินท่าด้วย step() ของฉาก เช่นการ์ดฮีโร่) + "body" (แทน body_id; ร่างเลือกได้ก่อนสร้างครั้งแรกเท่านั้น)
-## + "outfit" (แทน outfit: "" กางเกงฝึก / "uniform" ชุดสนาม · setup ซ้ำเปลี่ยนได้)
+## + "outfit" (แทน outfit: "" กางเกงฝึก / "uniform" ชุดสนาม / "field_armour" เกราะสนาม · setup ซ้ำเปลี่ยนได้)
 func setup(opts: Dictionary) -> void:
 	if bool(opts.get("manual", false)):
 		_manual = true
@@ -249,6 +258,7 @@ func setup(opts: Dictionary) -> void:
 			push_warning("soldier: no body %s, using the base body" % body_id)
 			_body = DIR
 	_outfit = outfit if has_outfit(outfit, _body) else ""
+	_use_gear()
 	role = StringName(str(opts.get("role", "player")))
 	_clips = clip_map(role == &"enemy")
 	_own = own_clips()
@@ -719,7 +729,7 @@ func wound_updates() -> int:
 	return _wound_updates
 
 
-## ชุดที่ใส่อยู่จริง: "" = กางเกงฝึก (ขอชุดที่ไม่รู้จักหรือร่างนี้ไม่มีไฟล์ครบ ก็ได้ "") · "uniform" = ชุดสนาม
+## ชุดที่ใส่อยู่จริง: "" = กางเกงฝึก (ขอชุดที่ไม่รู้จักหรือร่างนี้ไม่มีไฟล์ครบ ก็ได้ "") · "uniform" = ชุดสนาม · "field_armour" = เกราะสนาม
 func outfit_shown() -> String:
 	return _outfit
 
@@ -1235,13 +1245,46 @@ func _use_body() -> void:
 	_drv = d["drv"]
 	_scale = float(d["scale"])
 	_wound_sh = wound_shader(_body)
+	_gear = false                # วัสดุของร่างใหม่: ชุดเกราะเลือกใหม่ใน _use_gear
 	if _own_mat != null and _mat != null and _own_mat.shader != _mat.shader \
 			and not (_mat_min != null and _own_mat.shader == _mat_min.shader):   # min ใช้เชดเดอร์ไม่มีหน้าของร่างเดียวกัน
-		var old := _own_mat
-		_own_mat = _mat.duplicate() as ShaderMaterial
-		for p in ["sun_dir", "sun_colour", "ambient_colour"]:
-			if old.get_shader_parameter(p) != null:
-				_own_mat.set_shader_parameter(p, old.get_shader_parameter(p))
+		_own_mat = _relit(_own_mat)
+
+
+## วัสดุชุดเกราะของร่างในโฟลเดอร์ body (hi/mid ใช้ร่วมทุกตัว): วัสดุผิว+หน้าของร่างบน gear.gdshader + ภาพลาย · null = ไม่มีไฟล์
+static func gear_material(body := DIR) -> ShaderMaterial:
+	if not _gear_mats.has(body):
+		var g: ShaderMaterial = null
+		var base: ShaderMaterial = _load_static(body)["mat"]
+		if base != null and ResourceLoader.exists(GEAR_SHADER) and ResourceLoader.exists(GEAR_DETAIL):
+			g = base.duplicate() as ShaderMaterial
+			g.shader = load(GEAR_SHADER) as Shader
+			g.set_shader_parameter("gear_detail", load(GEAR_DETAIL))
+		_gear_mats[body] = g
+	return _gear_mats[body]
+
+
+## วัสดุตามชุดที่ใส่ (setup): ชุดเกราะ = gear_material + เชดเดอร์แผลของเกราะ · ชุดอื่น = ของร่าง
+## วัสดุไฟของตัวเอง (set_light) ทำใหม่บนเชดเดอร์ของชุด ค่าไฟคงเดิม
+func _use_gear() -> void:
+	_use_body()
+	var g := gear_material(_body) if GEAR_OUTFITS.has(_outfit) else null
+	if (g != null) == _gear:
+		return
+	_gear = g != null
+	_mat = g if _gear else _load_static(_body)["mat"]
+	_wound_sh = load(GEAR_WOUND_SHADER) as Shader if _gear and ResourceLoader.exists(GEAR_WOUND_SHADER) else wound_shader(_body)
+	if _own_mat != null:
+		_own_mat = _relit(_own_mat)
+
+
+## สำเนาของ _mat ที่มีไฟ (set_light) ของวัสดุ old
+func _relit(old: ShaderMaterial) -> ShaderMaterial:
+	var m := _mat.duplicate() as ShaderMaterial
+	for p in ["sun_dir", "sun_colour", "ambient_colour"]:
+		if old.get_shader_parameter(p) != null:
+			m.set_shader_parameter(p, old.get_shader_parameter(p))
+	return m
 
 
 static func _vec(a: Variant) -> Vector3:
@@ -1329,7 +1372,7 @@ func _set_mesh(l: String) -> void:
 	_shape_slots.clear()
 	if m == null:
 		return
-	_height = maxf(m.get_aabb().end.y, 1.0)
+	_height = maxf(float(m.get_meta(&"body_height", m.get_aabb().end.y)), 1.0)   # หมวก/เสาอากาศของเกราะไม่นับเป็นส่วนสูง
 	for i in m.get_blend_shape_count():
 		_mi.set_blend_shape_value(i, 0.0)
 		var nm := String(m.get_blend_shape_name(i))
@@ -1343,7 +1386,9 @@ func _material_for(l: String) -> ShaderMaterial:
 		_own_mat.set_shader_parameter("per_vertex", pv and not _own_pp)
 		_own_mat.set_shader_parameter("face_on", l != "min")
 		if _own_mat.shader != _wound_sh and _mat_min != null and _mat != null:
-			_own_mat.shader = _mat_min.shader if l == "min" else _mat.shader   # min: ไม่มีโค้ดหน้า
+			_own_mat.shader = _mat_min.shader if l == "min" else (_mat_pv.shader if pv else _mat.shader)   # min: ไม่มีโค้ดหน้า
+		if _gear:
+			_own_mat.set_shader_parameter("detail_on", not pv)      # lo/min: ลายอยู่ในสีจุดยอดแล้ว
 		return _own_mat
 	if l == "min":
 		return _mat_min
@@ -1748,7 +1793,7 @@ func _show_wounds() -> void:
 	elif _wounds.is_empty() and _own_mat != null and not _own_lit:
 		_own_mat = null
 	if _own_mat != null:
-		var sh: Shader = _wound_sh if on else _mat.shader
+		var sh: Shader = _wound_sh if on else (_mat_pv.shader if level == "lo" else _mat.shader)
 		if sh != null and _own_mat.shader != sh:
 			_own_mat.shader = sh
 	if cut and _inner.is_empty():

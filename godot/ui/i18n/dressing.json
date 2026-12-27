@@ -30,5 +30,7 @@
   "ชุด": "Outfit",
   "กางเกงฝึก": "Training shorts",
   "ชุดสนาม": "Field uniform",
-  "ร่างนี้ยังไม่มีชุดสนาม": "This body has no field uniform yet"
+  "เกราะสนาม": "Field armour",
+  "ร่างนี้ยังไม่มีชุดสนาม": "This body has no field uniform yet",
+  "ร่างนี้ยังไม่มีเกราะสนาม": "This body has no field armour yet"
 }

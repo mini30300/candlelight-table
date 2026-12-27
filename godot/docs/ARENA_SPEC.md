@@ -867,10 +867,23 @@ player is the figure picked in the dressing room (`Figures.selected()`, PACK_SPE
   spots come from `outfit_<name>_lo.res` (`wound_spots(folder, outfit)`, `wound_spot(..., outfit)`), so the centre sits
   under the cloth, the cloth is cut like skin and the flesh and bone layers show (lo tints the cloth, min nothing).
   The `""` path draws exactly what it drew before and adds nothing per frame on any level. The player's figure wears the
-  dressing room's choice (PACK_SPEC §10, Outfit row); other soldiers and bots keep training shorts. 0.15 ships the uniform on m2
-  and m3 (the base body and f2 when their builds are imported; f1 later). Tests: `tests/unit/test_soldier_outfit.gd`,
+  dressing room's choice (PACK_SPEC §10, Outfit row); other soldiers and bots keep training shorts. 0.15 ships the uniform on
+  the base body, m2, m3 and f2; 0.16 adds f1, so all five bodies have it. 0.17 reshapes the base body and f1 after the
+  owner's reference images (`tools/soldier/README.md`, `BODY_SHAPE=realistic`: shoulder line, neck, jaw, face, f1's low
+  bun, skin and hair colours) and rebuilds their uniforms and wound layers; the game code is unchanged. Tests: `tests/unit/test_soldier_outfit.gd`,
   `tests/render/test_soldier_outfit.gd` (`soldier_outfit_*.png`: bare | uniform per level, a chest wound on the uniform,
   the dressing room, the arena), the Outfit row in `tests/flow/dressing_steps.gd`.
+- **Field armour** (ใหม่ 0.18, visual only): `"outfit": "field_armour"` ("เกราะสนาม" / "Field armour"), a third outfit for all
+  five bodies on the same contract: one mesh per level and body, the same skeleton, `Skin`, face data and mouth seam, one
+  draw. Helmet with ear cups, chest plates, shoulder, forearm and knee plates, gloves, camouflage and wear, from the
+  owner's Blender files through `tools/soldier/gear/`. hi/mid draw it with `gear.gdshader`
+  (`SoldierFigure.gear_material(folder)`: the body's face material on another shader plus the shared 512 px
+  `gear_detail.png`, sampled once; `GEAR_OUTFITS`); lo and min keep the body's materials, the pattern is in their vertex
+  colours. Wounded (hi/mid/lo) it uses `gear_wound.gdshader`: skin and cloth are cut exactly like `body_wound.gdshader`,
+  the hard classes (CUSTOM0.x 5 plate, 6 liner, 8 metal) are never cut and take a dark dent with a scraped rim instead,
+  pouches and straps (region 3) a burnt mark (the faces under them are cut away; lo: soot in the vertex colour); wound spots come from `outfit_field_armour_lo.res`, so hits land on plates and on cloth.
+  `metrics()` keeps the person's height (mesh meta `body_height`: helmet and aerials do not count). Hit boxes, speeds,
+  damage and the other soldiers' look do not change. Tests: the same two suites (`soldier_armour_*.png`).
 
 ### 9.7 Speeds, hidden stamina and body sounds (ใหม่ 0.14, 1b, 19 Nov; the owner asked for slower humans, hidden fatigue, footsteps and panting)
 

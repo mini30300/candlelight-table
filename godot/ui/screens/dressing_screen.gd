@@ -7,7 +7,7 @@ extends Control
 ## จอกว้าง: ซ้าย = ภาพ ชุดสี ปุ่มใช้ตัวนี้ (เห็นเสมอ) ขวา = รายชื่อตัวละคร (เลื่อนได้) กับช่องบันทึก · จอแคบ/แนวตั้ง: บนลงล่าง
 ## ชุดสี = ตารางการ์ดมีชื่อ เลื่อนได้ (Figures.palettes ของตัวที่เลือก: ชุดสำเร็จรูป + ชุดของตัวชุดเสริม หลายสิบชุด)
 ## ตัวที่พูดได้ (say: ทหารราบ hi/mid) ทักในกรอบคำพูดตอนขึ้นจอ ปากขยับระหว่างที่กรอบแสดง (ไม่มีเสียง) · min ไม่ทัก
-## แถว "ชุด" (ใหม่ 0.15, เฉพาะทหารราบ kind builtin): กางเกงฝึก / ชุดสนาม · เก็บกับ "ใช้ตัวนี้" (Figures.select_outfit) และช่องบันทึก
+## แถว "ชุด" (ใหม่ 0.15, เฉพาะทหารราบ kind builtin): กางเกงฝึก / ชุดสนาม / เกราะสนาม (ใหม่ 0.18) · เก็บกับ "ใช้ตัวนี้" (Figures.select_outfit) และช่องบันทึก
 ## ร่างที่ยังไม่มีไฟล์ชุดใส่กางเกงฝึก (ตัวอย่างบอกไว้ใต้แถว)
 
 signal closed(used: bool)
@@ -28,8 +28,8 @@ const USE := "ใช้ตัวนี้"
 const DRAG := "ลากเพื่อหมุน"
 const ORIGINAL := "เดิม"
 const OUTFIT := "ชุด"
-const OUTFIT_TEXT := {"": "กางเกงฝึก", "uniform": "ชุดสนาม"}   # ปุ่มตามลำดับ SoldierFigure.OUTFITS
-const OUTFIT_MISSING := "ร่างนี้ยังไม่มีชุดสนาม"
+const OUTFIT_TEXT := {"": "กางเกงฝึก", "uniform": "ชุดสนาม", "field_armour": "เกราะสนาม"}   # ปุ่มตามลำดับ SoldierFigure.OUTFITS
+const OUTFIT_MISSING := {"uniform": "ร่างนี้ยังไม่มีชุดสนาม", "field_armour": "ร่างนี้ยังไม่มีเกราะสนาม"}
 const SAY_HOLD := 1.2            # วิที่กรอบคำพูดค้างหลังปากหยุด
 const SPIN := 0.35
 const DRAG_TURN := 0.012
@@ -208,7 +208,7 @@ func pick_scheme(id: String) -> void:
 	_repaint()
 
 
-## ชุด id ("" กางเกงฝึก / "uniform" ชุดสนาม): สร้างตัวอย่างใหม่ในชุดนั้น (ยังไม่เก็บจนกด "ใช้ตัวนี้")
+## ชุด id ("" กางเกงฝึก / "uniform" ชุดสนาม / "field_armour" เกราะสนาม): สร้างตัวอย่างใหม่ในชุดนั้น (ยังไม่เก็บจนกด "ใช้ตัวนี้")
 func pick_outfit(id: String) -> void:
 	if not SoldierFigure.OUTFITS.has(id) or id == outfit_id or not _wears_outfit():
 		return
@@ -732,7 +732,7 @@ func _outfit_hint() -> void:
 	var miss := _wears_outfit() and outfit_id != "" and _fig != null and _fig.has_method("outfit_shown") \
 		and str(_fig.call("outfit_shown")) != outfit_id
 	_outfit_note.visible = miss
-	_outfit_note.text = I18n.t(OUTFIT_MISSING) if miss else ""
+	_outfit_note.text = I18n.t(str(OUTFIT_MISSING.get(outfit_id, ""))) if miss else ""
 
 
 func _takes_schemes() -> bool:

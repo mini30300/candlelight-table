@@ -456,6 +456,8 @@ a physics body; the one rigid-body simulation is the soldier's death ragdoll on 
 in the body's folder, replaces `body_<level>.res` on the same skeleton, Skin and materials, so it is still one draw call
 and the face, blink, mouth and wounds work (wound spots come from the outfit's lo mesh, so wounds cut the cloth). A body
 without all four files, or an unknown name, falls back to training shorts (`outfit_shown()`); ARENA_SPEC §9.6.
+ใหม่ 0.18 adds the field armour (`"field_armour"`) on the same contract; on hi/mid it has its own shader pair
+(`gear.gdshader`, `gear_wound.gdshader`) and one shared 512 px texture, so it stays one draw call; lo/min use the body's.
 **Props**: flat-coloured composites ≤ 300 tris in `assets/props/`. **Fonts**: Sarabun (exists). **Audio**: a handful of
 small OGG effects and three music loops rendered offline from the page's `SND` definitions (`SND.probe`), no runtime
 synthesis. **Size**: kits ~100 KB imported each, loaded lazily.
