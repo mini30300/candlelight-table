@@ -32,8 +32,9 @@ const DIR := "res://assets/figures/soldier/"
 ## ขนาดโฟลเดอร์ (ไบต์): เป้าแอปของเจ้าของ 3 GB แต่ไฟล์ใน GitHub release ได้ไม่เกิน 2 GiB (ประตู APK ใน CI 1900 MB)
 ## ทหารทุกร่างรวมไม่เกิน ALL_CAP (~3 % ของเพดาน เหลือที่ให้ชุดอื่น) · ร่างหลัก (มี blend shape) ไม่เกิน BASE_CAP (ตอนนี้ 6.4 MB)
 ## · ร่างอื่นร่างละไม่เกิน VARIANT_CAP (ไม่มี blend shape ตอนนี้ ~1.2 MB) · ขึ้นเป้าแล้วแต่ร่างที่โตผิดปกติยังต้องลดก่อน
+## 0.18: เกราะสนามเพิ่มร่างละ ~1.3 MB (ร่างอื่น ~4.1 MB) VARIANT_CAP จึงเป็น 5 MB (เจ้าของอนุญาตถึง 6 MB) · BASE_CAP เท่าเดิม
 const BASE_CAP := 10000000
-const VARIANT_CAP := 4000000
+const VARIANT_CAP := 5000000
 const ALL_CAP := 60000000
 const FIGURES_DIR := "res://assets/figures/"
 ## ร่างอื่น (Figures.BUILTINS ที่มี body): id -> [body id, ชื่อไทย, ชื่ออังกฤษ, S = ส่วนสูง / 1.6]

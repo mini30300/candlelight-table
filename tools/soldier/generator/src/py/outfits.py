@@ -23,9 +23,9 @@ SYM_MM = 0.5
 
 # ชนิดวัสดุ (CUSTOM0.x): เชดเดอร์ผิวให้แสงตามชนิด (soldier_skin*.gdshader: mat_gloss)
 CLS = {"skin": 0, "cloth": 1, "leather": 2, "webbing": 3, "sole": 4, "plate": 5, "undersuit": 6, "hair": 7, "metal": 8}
-# เขตจานสี (CUSTOM0.y): ข้อ 5 เปลี่ยนสีตามเขตได้ ; 8.. สำรองให้เกราะ
+# เขตจานสี (CUSTOM0.y): ข้อ 5 เปลี่ยนสีตามเขตได้ ; 8.. ของเกราะ (ชุด field_armour ใหม่ 0.18 ทำจากไฟล์ Blender ที่ tools/soldier/gear ไม่ใช่ที่นี่)
 REG = {"skin": 0, "shirt": 1, "trousers": 2, "webbing": 3, "boots": 4, "sole": 5, "hardware": 6, "hair": 7,
-       "plate": 8, "trim": 9, "undersuit": 10, "visor": 11}
+       "plate": 8, "trim": 9, "undersuit": 10, "visor": 11, "gloves": 12}
 # สีเริ่มของแต่ละเขต (sRGB ก่อนคูณ AO/รอยพับ)
 PALETTE = {
     "uniform": {"shirt": (0.405, 0.415, 0.285), "trousers": (0.305, 0.335, 0.212), "webbing": (0.200, 0.215, 0.140),

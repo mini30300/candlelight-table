@@ -224,7 +224,7 @@ static func select(figure_id: String, scheme_id: String) -> void:
 		app.emit_signal("figure_changed")
 
 
-## ชุดของทหารที่เลือกในห้องแต่งตัว (แถว "ชุด"; SoldierFigure.OUTFITS): "" = กางเกงฝึก · "uniform" = ชุดสนาม · ไม่รู้จัก = ""
+## ชุดของทหารที่เลือกในห้องแต่งตัว (แถว "ชุด"; SoldierFigure.OUTFITS): "" = กางเกงฝึก · "uniform" = ชุดสนาม · "field_armour" = เกราะสนาม · ไม่รู้จัก = ""
 ## ร่างที่ไม่มีไฟล์ชุดใส่กางเกงฝึกเอง (SoldierFigure.outfit_shown)
 static func outfit() -> String:
 	var v := str(_cfg().get_value(SECTION, "outfit", ""))

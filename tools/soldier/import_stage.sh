@@ -160,6 +160,8 @@ for f in "$DEST"/*; do
     *.uid|IMPORTED.txt) continue ;;
     # the base body keeps its clip library (it comes from tools/soldier/bake_clips.sh, never from a stage)
     clips.res) if [ "$TARGET" = soldier ]; then echo "keep clips.res (bake_clips.sh)"; continue; fi ;;
+    # the hard-plate outfit is built on these meshes by tools/soldier/gear/import_gear.sh, never by a stage
+    gear*|outfit_field_armour_*) echo "keep $base (tools/soldier/gear: run import_gear.sh again when the body or its uniform changed)"; continue ;;
   esac
   if [ ! -f "$NEW/$base" ]; then echo "remove $base"; rm -f "$f" "$f.uid"; fi
 done

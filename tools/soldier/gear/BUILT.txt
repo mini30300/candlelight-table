@@ -1,0 +1,49 @@
+Outfit field_armour (เกราะสนาม / Field armour), built by tools/soldier/gear/import_gear.sh. Do not edit the files by hand.
+One mesh per level on the game's own uniform mesh; gates: triangles <= budget - 3 %, soles at y = 0 +- 1.5 mm, CUSTOM0,
+weights, min on the 23 game bones, mouth seam whole, plates closed and right side out before the hidden faces are cut, holes
+in unused poses.
+
+base: PASS, 130 pieces (20 badge parts of the file left out)
+  the file's body is the game's: 11437 of 12268 points (shirt aside) in place with weights within 0.0000, the rest (cut lines of our own export) within 0.10 mm of its surface (99 %) ; 36 bones
+  hi  23280 tris (limit 23280) 20408 verts  604185 bytes  cloth 17923 of 23146, gear 5357 of 6452 ; cut faces seen in 19 other poses: 12 (put back)  a5a7aa0e522d995e
+  mid 15520 tris (limit 15520) 14539 verts  430265 bytes  cloth 12137 of 15432, gear 3383 of 3948 ; cut faces seen in 19 other poses: 4 (put back)  bbf5e26e82914974
+  lo   8730 tris (limit  8730)  6419 verts  187374 bytes  cloth 6839 of 8670, gear 1891 of 2032 ; cut faces seen in 19 other poses: 3 (put back)  b58b0ab1884d4593
+  min  4843 tris (limit  4850)  3584 verts   98540 bytes  cloth 3969 of 4820, gear 874 of 908 ; cut faces seen in 19 other poses: 0 (put back)  d6f77f94091f6799
+  plates against their own body part (127 poses of the 26 clips): most of a plate under the cloth: Cuirass y 1.47 11.4 % (aim 0.00 s), Cuirass y 1.34 4.0 % (idle 3.93 s), Guards R y 1.05 1.6 % (punch_1 0.13 s) ; middle of a plate at most 4.7 mm
+  arms inside the chest plates at most 55 mm (die_spin 1.00 s): the clips were made for the bare body
+
+m2: PASS, 136 pieces (20 badge parts of the file left out)
+  the file's body is the game's: 11572 of 12390 points (shirt aside) in place with weights within 0.0000, the rest (cut lines of our own export) within 0.00 mm of its surface (99 %) ; 36 bones
+  hi  23280 tris (limit 23280) 20476 verts  601464 bytes  cloth 17755 of 23130, gear 5525 of 6656 ; cut faces seen in 19 other poses: 10 (put back)  4f5aa4a78bfaad21
+  mid 15520 tris (limit 15520) 14764 verts  420218 bytes  cloth 11973 of 15422, gear 3547 of 4120 ; cut faces seen in 19 other poses: 5 (put back)  006a265ab373c396
+  lo   8730 tris (limit  8730)  6447 verts  186513 bytes  cloth 6752 of 8652, gear 1978 of 2128 ; cut faces seen in 19 other poses: 0 (put back)  88b77d6ccd8c9a8c
+  min  4850 tris (limit  4850)  3649 verts   98394 bytes  cloth 3924 of 4818, gear 926 of 968 ; cut faces seen in 19 other poses: 1 (put back)  4e9d2cb511923f82
+  plates against their own body part (127 poses of the 26 clips): most of a plate under the cloth: Cuirass y 1.54 9.8 % (aim 0.00 s), Cuirass y 1.40 3.4 % (die_spin 0.40 s), Helmet R y 1.71 0.0 % () ; middle of a plate at most 2.7 mm
+  arms inside the chest plates at most 74 mm (die_spin 0.80 s): the clips were made for the bare body
+
+m3: PASS, 132 pieces (20 badge parts of the file left out)
+  the file's body is the game's: 11405 of 12472 points (shirt aside) in place with weights within 0.0000, the rest (cut lines of our own export) within 0.23 mm of its surface (99 %) ; 36 bones
+  hi  23280 tris (limit 23280) 20392 verts  603560 bytes  cloth 17883 of 23156, gear 5397 of 6476 ; cut faces seen in 19 other poses: 8 (put back)  e685609e8d3f1a66
+  mid 15519 tris (limit 15520) 14561 verts  416835 bytes  cloth 12104 of 15440, gear 3415 of 3972 ; cut faces seen in 19 other poses: 2 (put back)  73ba99716301ee81
+  lo   8730 tris (limit  8730)  6426 verts  187912 bytes  cloth 6829 of 8666, gear 1901 of 2032 ; cut faces seen in 19 other poses: 4 (put back)  447f5171a1a6edda
+  min  4844 tris (limit  4850)  3593 verts   98659 bytes  cloth 3967 of 4828, gear 877 of 908 ; cut faces seen in 19 other poses: 0 (put back)  3f520f09566bfb4c
+  plates against their own body part (127 poses of the 26 clips): most of a plate under the cloth: Cuirass y 1.28 5.9 % (swing_0 0.27 s), Cuirass y 1.40 3.0 % (reload 1.07 s), Guards L y 0.48 1.8 % (die_knees 0.40 s) ; middle of a plate at most 0.0 mm
+  arms inside the chest plates at most 50 mm (die_spin 1.00 s): the clips were made for the bare body
+
+f1: PASS, 135 pieces (20 badge parts of the file left out)
+  the file's body is the game's: 11621 of 12690 points (shirt aside) in place with weights within 0.0001, the rest (cut lines of our own export) within 0.26 mm of its surface (99 %) ; 36 bones
+  hi  23280 tris (limit 23280) 20552 verts  601439 bytes  cloth 17757 of 23146, gear 5523 of 6644 ; cut faces seen in 19 other poses: 10 (put back)  3c3ca6892ee335c1
+  mid 15520 tris (limit 15520) 14671 verts  417908 bytes  cloth 11998 of 15426, gear 3522 of 4108 ; cut faces seen in 19 other poses: 3 (put back)  761c7690f5bd9ca4
+  lo   8730 tris (limit  8730)  6465 verts  186492 bytes  cloth 6748 of 8680, gear 1982 of 2128 ; cut faces seen in 19 other poses: 4 (put back)  b8c99e1bba127185
+  min  4848 tris (limit  4850)  3685 verts   98243 bytes  cloth 3920 of 4818, gear 928 of 968 ; cut faces seen in 19 other poses: 1 (put back)  229c0f80123a10ad
+  plates against their own body part (127 poses of the 26 clips): most of a plate under the cloth: Cuirass y 1.32 8.4 % (aim 0.00 s), Helmet y 1.56 3.2 % (die_spin 0.40 s), Cuirass y 1.20 2.9 % (swing_0 0.27 s) ; middle of a plate at most 21.2 mm
+  arms inside the chest plates at most 56 mm (die_spin 1.00 s): the clips were made for the bare body
+
+f2: PASS, 131 pieces (20 badge parts of the file left out)
+  the file's body is the game's: 11271 of 12296 points (shirt aside) in place with weights within 0.0000, the rest (cut lines of our own export) within 0.30 mm of its surface (99 %) ; 36 bones
+  hi  23085 tris (limit 23280) 20297 verts  597610 bytes  cloth 17705 of 23152, gear 5380 of 6464 ; cut faces seen in 19 other poses: 8 (put back)  50f7ef1c0952d988
+  mid 15520 tris (limit 15520) 14422 verts  417706 bytes  cloth 12105 of 15458, gear 3415 of 3960 ; cut faces seen in 19 other poses: 2 (put back)  46ebe6f2f078dd86
+  lo   8730 tris (limit  8730)  6353 verts  186788 bytes  cloth 6838 of 8678, gear 1892 of 2032 ; cut faces seen in 19 other poses: 1 (put back)  1e8fe86a604997d5
+  min  4844 tris (limit  4850)  3602 verts   99785 bytes  cloth 3966 of 4832, gear 878 of 908 ; cut faces seen in 19 other poses: 0 (put back)  6e16d0c8f09e8257
+  plates against their own body part (127 poses of the 26 clips): most of a plate under the cloth: Cuirass y 1.30 3.7 % (die_fwd 0.07 s), Cuirass y 1.43 2.4 % (aim 0.00 s), Helmet R y 1.59 0.0 % () ; middle of a plate at most 0.0 mm
+  arms inside the chest plates at most 53 mm (die_spin 1.00 s): the clips were made for the bare body

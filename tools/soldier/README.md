@@ -20,6 +20,7 @@ Build folders (fields, renders, logs: hundreds of MB) always live outside the re
 | `gd/import_stage.gd` | The Godot half of the import (run by `import_stage.sh` in a scratch project) |
 | `gd/export_clips.gd` | Writes `clips.json` from `godot/assets/anim/humanoid.res` (the generator's pose input) |
 | `bake_clips.sh` | The soldier's own clips (~15 s): `generator/src/py/clips_soldier.py` (`gait.py` + `actions.py`) makes 26 clips at S = 1 and runs their gates (foot slide on all 5 bodies, loops, joint limits, wrists, arms vs torso; falls: no pop before the thud, no bounce after it, limbs on the floor from 0.25 s after it; punches and cuts land ahead and end facing front; the aim at the shoulder; game timings, step rates), then `godot/tools/bake_anim.gd` bakes them unchanged into `godot/assets/figures/soldier/clips.res` (<= 1 MB). A failed gate bakes nothing; a failed bake or a file over 1 MB puts the old `clips.res` back. It lives here, not in `generator/`, because an import replaces `generator/` with the stage's copy. `STAGE=<build folder>` also copies the JSON to `<stage>/ref/soldier_clips.json` for `inner_posed.py` |
+| `gear/` | The hard-plate outfit `field_armour` (ใหม่ 0.18): importer of the owner's reworked Blender files onto the game's own uniform meshes, its gates and record; see **Field armour** below |
 | `check_names.py` | The banned-name scan of AGENTS.md rule 1 over the generator source (the data lint only covers `godot/`) |
 
 ## Requirements
@@ -144,8 +145,9 @@ unit tests also read each other body's `IMPORTED.txt` for the posed bone check.
 
 ## Sizes (ใหม่ 0.14: base body plus four bodies, with face coordinates)
 
-ใหม่ 0.17: `soldier/` 8.28 MB with its uniform (cap 10), `soldier_f1/` 2.80 MB (cap 4), all five 19.5 MB (cap 60); the
-caps did not need raising (the owner allows 12 MB and 6 MB if a later step needs them).
+ใหม่ 0.18: the field armour adds about 1.3 MB per body and 0.3 MB of shared texture: `soldier/` 9.9 MB (cap 10), each other
+body about 4.1 MB, all five about 26.5 MB (cap 60). The cap of the other bodies went from 4 to 5 MB for it (the owner allows
+6 MB, and 12 MB for the base, if a later step needs them). ใหม่ 0.17: 8.28 / 2.80 / 19.5 MB.
 
 The base (`soldier/`): `body_hi.res` 3.74 MB and `body_mid.res` 2.49 MB (14 uncompressed-float blend shapes each),
 `body_lo.res` 0.22 MB, `body_min.res` 0.09 MB, the wound layers and rig, skin, shaders and material: 6.75 MB. The other
@@ -156,7 +158,7 @@ halve it.
 
 The owner's app target is now 3 GB, but a GitHub release file may be at most 2 GiB, so CI fails an APK above 1900 MB
 (`.github/workflows/godot.yml`, `godot/docs/ARCHITECTURE.md`). `tests/unit/test_soldier.gd` holds the soldier to a
-small share of that: the base folder at most 10 MB (`BASE_CAP`), each other body at most 4 MB (`VARIANT_CAP`), all
+small share of that: the base folder at most 10 MB (`BASE_CAP`), each other body at most 5 MB (`VARIANT_CAP`), all
 soldier folders together at most 60 MB (`ALL_CAP`, about 3 % of the ceiling). Compressed vertex attributes or fewer
 shapes on mid are still the next saving for the base.
 
@@ -372,6 +374,85 @@ OUTFITS="uniform heavy" bash <stage>/src/run_all.sh                # or the whol
 - Sizes: about 1.25 MB per outfit and body (hi 0.57, mid 0.38, lo 0.22, min 0.08 MB).
 
 
+### Field armour (ใหม่ 0.18: `gear/`, outfit `field_armour`, "เกราะสนาม / Field armour")
+
+The five infantry soldiers we exported as `.blend` files came back from the owner with a helmet, chest plates, limb
+guards, gloves, camouflage and wear. They were the same bodies: compared with the files we sent, every piece has our
+triangles and weights and (the shirt aside) our positions within 0.005 mm, the shirt only moved in under the plates (at most
+28 mm); 36 of the 38 bones are there (the two heel leaves got lost, the outfit uses the game's own binds). Everything new
+is in three objects (`Kit_01_Helmet`, `Kit_02_Cuirass`, `Kit_03_Guards`) and in the materials. So the outfit is not built by the
+generator: it is the game's own `outfit_uniform_<level>.res` with new colours plus the plates, one mesh per level.
+
+```bash
+bash tools/soldier/gear/import_gear.sh <folder with soldier-man-1..3.blend, soldier-woman-1..2.blend> [work_dir]
+FROM=3 BODIES=f1 bash tools/soldier/gear/import_gear.sh <folder> <work_dir>     # one body again, inputs already read
+```
+
+Needs `python3` with `bpy` 5.x, numpy and scipy (not the generator's `/usr/bin/python3`), Godot and an imported game
+project. The `.blend` files are data (opened with `use_scripts=False`) and stay out of the repository. No randomness.
+Run it again after importing a body or its uniform: `import_stage.sh` keeps the armour files but cannot rebuild them.
+
+| File | What |
+| --- | --- |
+| `import_gear.sh` | All steps; writes `BUILT.txt` (triangles, gates, posed numbers, hashes per body) |
+| `read_blend.py` | A `.blend` -> `.npz`: pieces, weights by bone name, corner normals and colours, material tints, the two colour textures |
+| `gd/dump_game.gd` | The game's meshes and binds, and the skinning matrices of every second frame of the 26 clips from the real `SoldierFigure` (helper bones driven) |
+| `gear.py` | Builds and gates the four levels of each body |
+| `gd/assemble_gear.gd` | `outfit_field_armour_<level>.res` in each body's folder, `gear_detail.png` in the base folder |
+
+What `gear.py` does, per body and level:
+
+- **Colours**: the uniform's folds and shading kept (colour / palette), times the file's material tints (tan shirt,
+  trousers, webbing, brown boots, brass buckle), 18 % brighter because the game's light is darker than the preview's, the
+  camouflage 40 % stronger and the steel half as blue for the same reason. Face
+  and hair take the file's painted colours vertex by vertex; the hands become gloves (class 3, new region 12 `gloves`).
+  The two tiling textures of the file (camouflage weave, plate wear) become one 512 px two-channel `gear_detail.png` for
+  hi/mid (box UVs in the bind pose, the file's scale: 0.55 m cloth, 0.33 m plates); lo/min get the pattern in their
+  vertex colours.
+- **Plates**: each closed piece gets a class (5 plate, 6 liner, 8 metal, 3 webbing, 2 leather) and region (8 plate, 9 trim,
+  10 liner, 6 hardware). Every piece in the files is a stack of polygon rings (`Loft`), so the lower levels take fewer
+  points per ring and fewer rings instead of a generic decimation; small parts drop out by size (`KEEP`); right-hand
+  pieces are the mirrored left ones. Rivets become six-triangle domes.
+- **Changes to the files, on purpose**: the badges on helmet and chest are left out (AGENTS.md rule 1) and a plain chevron takes
+  their place; three hairline straps on the backpack are dropped (they were almost inside it); the
+  forearm plates end 3.4 cm further from the elbow; boot shafts, tongues and laces take the boot's own weights (in the files
+  they were rigid on the foot and left the shin when the toes pointed); the back of the knee strap is 12 mm wider and follows the trousers
+  the same way (rigid, the hollow of the knee came through it); the lower half of the chin strap runs under the chin
+  instead of through it and follows the jaw. 17 boxes per body whose bevels cross in the file (chest panel, knee liners,
+  boot tongues, pouch flaps, ear cups) are made convex (`uncross`): Blender draws both sides, the game one, so their ends were
+  open and the four-sided boxes of the lower levels stood inside out.
+- **Pattern on domes**: helmet and shoulder plates unroll their wear pattern from the crown (`dome_uv`); box coordinates
+  left square patches on them.
+- **Cloth under plates**: the file's own pressed shirt, then every cloth point, edge middle and triangle middle that comes
+  out over a plate (the level's own, coarser plate) of its own body part in the bind pose or in the sampled poses pushes its
+  corners under it, in up to five rounds: at most 32 mm, 48 mm on the trousers, 12 mm under a shoulder plate, 10 mm on a
+  boot, nothing at a hem on skin or glove. The cloth around slopes in, so a strap cinches it; triangles that fold over there
+  are turned to face out.
+- **Hidden faces**: rays from every triangle in the bind pose and 5 poses of each clip decide what can be seen from outside
+  (back faces do not hide, as in the game); the rest is dropped and spare budget goes back to the neighbours of what is
+  seen. The face and the mouth seam are never dropped. The cut is then checked in two sets of poses that were not used,
+  and what shows there is put back. On hi/mid, where a dead soldier falls by physics, 48 fixed limp poses inside the
+  ragdoll's joint limits (`dump_game.gd`, no physics, always the same) are searched too: the clips alone left a hole on
+  the shoulder plate of a fallen soldier.
+- **Hair under the helmet**: head and hair points outside the helmet of the level go 4 mm under it, below its rim they taper
+  to the nape (f1's bun came 26 mm out through the back of the helmet in the file; the others needed nothing on hi). Hair
+  and helmet both ride the `head` bone, so it holds in every clip.
+- **Gates** (a failed one stops the import): triangles <= budget - 3 %, soles y = 0 +- 1.5 mm, `CUSTOM0` known, weights sum to
+  1, `min` on the 23 game bones, the mouth seam whole, every piece closed and right side out before the hidden faces go, at
+  most 60 cut triangles seen in the unused poses (before they are put back). Posed (instead of the uniform's 0.5 mm skin gate, which the
+  cloth underneath already passed): in every 6th frame of all clips no hard plate has more than 12 % of its outside
+  under the cloth of its own body part (the shirt bunches over the collar when the arms go up to aim), and a face away
+  from the edge never more than 8 mm, the helmet 25 mm (`BUILT.txt` has the numbers: 0-7 mm at worst per body, and 21 mm
+  at the back of f1's helmet when the head goes right back in `die_spin`). Not a gate, only reported: arms go into the chest
+  plates in some clips (at most 7.5 cm, m2 in `die_spin`), because the clips were made for the bare body.
+- Symmetry: the cloth and the paired plates are mirrored exactly; rank bars, radio and aerials are one-sided in the files.
+- Which pieces a level leaves out is decided by their size relative to the body's own helmet (`HELMET`), so every body keeps
+  the same kit; limits in metres once took the boot shafts off the smallest body at min.
+- Sizes: see `BUILT.txt`; about 1.3 MB per body, 7 MB in all with the 0.3 MB texture.
+- Tests: `bash godot/tests/run.sh soldier`, then `tests/render/test_soldier_outfit.gd` (levels, dents and cloth wounds, 14
+  posed pictures per body without a gap, every body and level drawn with the backs of the faces in white so that a hole
+  or an inside-out piece shows, dressing room, arena, deck, mission, hero card) and the dressing-room flow.
+
 ### Status (ใหม่ 0.16, 2026-11-26) and next steps
 
 - The field uniform is imported for all five bodies: `soldier` (base), `soldier_m2`, `soldier_m3`, `soldier_f1` and
@@ -398,7 +479,7 @@ OUTFITS="uniform heavy" bash <stage>/src/run_all.sh                # or the whol
      little headroom: rebuild and check f1's uniform after any change to the f1 body.
 - Do not fill midline gaps by closing boundary chains "vertex -> seam vertex -> its mirror": that also closes real hem
   points on the midline (the V-neck tip, the back of the neck) and broke the `closed` gate on every level of base and f2.
-- Next: heavy armour (classes 5/6 and regions 8-11 are reserved); outfit colours from the dressing-room palettes;
+- Next: outfit colours from the dressing-room palettes;
   scorch and blood on cloth around wounds; an export to .glb/.fbx (skeleton, weights, vertex colours, clips) so the
   figures open in Blender and import into Roblox Studio (use `mid`: Roblox takes at most about 20,000 triangles per
   mesh).
